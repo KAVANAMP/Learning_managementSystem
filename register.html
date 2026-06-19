@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>LMS — Register</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+  <div class="container" style="max-width:700px">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <div class="title">Create account</div>
+          <div class="subtitle">Register to access the LMS</div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" href="login.html">Back to login</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="regForm">
+        <div class="form-row">
+          <label for="name">Full name</label>
+          <input id="name" type="text" required/>
+        </div>
+
+        <div class="form-row">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input id="email" type="email" required/>
+        </div>
+
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input id="password" type="password" required/>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" type="submit">Create account</button>
+          <span id="regErr" class="small" style="color:var(--danger)"></span>
+        </div>
+      </form>
+
+      <div class="page-footer">
+        <div>Already a user? <a href="login.html">Login</a></div>
+        <div class="small">All data saved locally</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    document.getElementById('regForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = (document.getElementById('name').value || '').trim();
+      const role = document.getElementById('role').value;
+      const email = (document.getElementById('email').value || '').trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('regErr');
+      err.textContent = '';
+
+      if (!name || !email || !password) {
+        err.textContent = "Please fill all fields.";
+        return;
+      }
+      const users = loadUsers();
+      if (users.find(u => u.email.toLowerCase() === email)) {
+        err.textContent = "Email already registered, please login.";
+        return;
+      }
+      const newUser = { id: Date.now(), name, email, password, role, bio: "" };
+      users.push(newUser);
+      saveUsers(users);
+      alert("Account created. You can login now.");
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>LMS — Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+  <div class="container" style="max-width:600px">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <div class="title">Learning Management</div>
+          <div class="subtitle">Sign in to access courses & profile</div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" href="register.html">Create account</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Sign in</h2>
+      <p class="small">Use demo accounts: <strong>student@demo.com / 123456</strong> or <strong>teacher@demo.com / 123456</strong></p>
+
+      <form id="loginForm">
+        <div class="form-row">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input id="email" type="email" required/>
+        </div>
+
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input id="password" type="password" required/>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn primary" type="submit">Login</button>
+          <span id="err" class="small" style="color:var(--danger)"></span>
+        </div>
+      </form>
+
+      <div class="page-footer">
+        <div>New here? <a href="register.html">Register</a></div>
+        <div><small class="small">Local demo — no server</small></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    // login logic
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const role = document.getElementById('role').value;
+      const email = (document.getElementById('email').value || '').trim().toLowerCase();
+      const pass = document.getElementById('password').value || '';
+      const err = document.getElementById('err');
+      err.textContent = '';
+
+      const users = loadUsers();
+      const user = users.find(u => u.email.toLowerCase() === email && u.password === pass && u.role === role);
+      if (!user) {
+        err.textContent = "Invalid credentials or role.";
+        return;
+      }
+      createSession(user);
+      // go to courses list
+      window.location.href = 'courses/index.html';
+    });
+  </script>
+</body>
+</html>

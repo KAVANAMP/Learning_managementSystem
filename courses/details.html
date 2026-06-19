@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Course Details — LMS</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <div class="title">Course Details</div>
+          <div class="subtitle" id="courseSubtitle">Loading…</div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" href="index.html">Back to courses</a>
+        <a class="btn" href="../profile/index.html">Profile</a>
+        <button class="btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="card" id="detailCard">
+      <h3 id="courseTitle"></h3>
+      <p id="courseDesc" class="small"></p>
+
+      <div style="margin-top:14px" id="learnPoints">
+        <p style="font-weight:600">What you'll learn</p>
+        <ul>
+          <li>Core concepts</li>
+          <li>Hands-on exercises</li>
+          <li>Mini quizzes</li>
+        </ul>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="small">Your progress</div>
+        <div class="progress-bar" style="margin-top:6px">
+          <div id="prog" class="progress" style="width:0%"></div>
+        </div>
+        <div id="progLabel" class="small" style="margin-top:6px">Not enrolled</div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button class="btn primary" id="enrollBtn">Enroll</button>
+        <button class="btn" id="markBtn">Mark Lesson Completed (+20%)</button>
+        <button class="btn" id="quizBtn">Take Quick Quiz</button>
+        <button class="btn" id="deleteBtn" style="background:#fff; color:var(--danger); border-color:var(--border); display:none">Delete Course</button>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="small">Course page — demo app</div>
+      <div class="small" id="enrollCount"></div>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    // require login
+    const user = requireAuth('../login.html');
+    if (!user) throw new Error('not logged in');
+
+    // logout
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      clearSession(); window.location.href='../login.html';
+    });
+
+    // get id from url
+    const params = new URLSearchParams(location.search);
+    const id = Number(params.get('id') || 0);
+    const courses = loadCourses();
+    const course = courses.find(c=> Number(c.id) === id);
+    if (!course) {
+      document.getElementById('detailCard').innerHTML = '<p>Course not found. <a href="index.html">Back</a></p>';
+      document.getElementById('courseSubtitle').textContent = '';
+      throw new Error('course not found');
+    }
+
+    // initial render
+    document.getElementById('courseTitle').textContent = course.title;
+    document.getElementById('courseDesc').textContent = course.description;
+    document.getElementById('courseSubtitle').textContent = `${course.title} • ${course.createdBy}`;
+    const enrollCountEl = document.getElementById('enrollCount');
+
+    function refreshStatus(){
+      const enr = getEnrollment(user.email, course.id);
+      const prog = enr ? Number(enr.progress || 0) : 0;
+      document.getElementById('prog').style.width = prog + '%';
+      document.getElementById('progLabel').textContent = enr ? `Progress: ${prog}%` : 'Not enrolled';
+      document.getElementById('enrollBtn').disabled = !!enr;
+      document.getElementById('markBtn').disabled = !enr;
+      document.getElementById('quizBtn').disabled = !enr;
+      enrollCountEl.textContent = `${getEnrollCount(course.id)} enrolled`;
+      // teacher can delete
+      if (user.role === 'teacher' && user.email === course.createdBy) {
+        document.getElementById('deleteBtn').style.display = 'inline-block';
+      } else {
+        document.getElementById('deleteBtn').style.display = 'none';
+      }
+    }
+
+    refreshStatus();
+
+    document.getElementById('enrollBtn').addEventListener('click', ()=>{
+      const ok = enrollUser(user.email, course.id);
+      if (ok) {
+        alert('Enrolled successfully');
+        refreshStatus();
+      } else {
+        alert('Already enrolled');
+      }
+    });
+
+    document.getElementById('markBtn').addEventListener('click', ()=>{
+      const p = incrementProgress(user.email, course.id, 20);
+      if (p !== null) {
+        alert('Progress updated to ' + p + '%');
+        refreshStatus();
+      } else {
+        alert('You must enroll first.');
+      }
+    });
+
+    document.getElementById('quizBtn').addEventListener('click', () => {
+  window.location.href = `quiz.html?id=${course.id}`;
+});
+
+
+    document.getElementById('deleteBtn').addEventListener('click', ()=>{
+      if (!confirm('Delete this course? This will remove enrollments.')) return;
+      const all = loadCourses().filter(c => c.id !== course.id);
+      saveCourses(all);
+      // remove enrollments
+      const remainingEnroll = loadEnrollments().filter(e => e.courseId !== course.id);
+      saveEnrollments(remainingEnroll);
+      alert('Course deleted');
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

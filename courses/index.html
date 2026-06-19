@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Courses — LMS</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <div class="title">Courses</div>
+          <div class="subtitle">Browse available courses</div>
+        </div>
+      </div>
+      <div class="controls" id="header-controls">
+        <!-- controls populated by JS -->
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" id="left-col">
+        <h3>All Courses</h3>
+        <div id="courseList"></div>
+        <p class="small">Click a course to view details.</p>
+      </div>
+
+      <div class="card" id="center-col">
+        <h3>Quick overview</h3>
+        <p class="small">Select a course to view details page. Use the right column to edit your profile (or go to Profile page).</p>
+      </div>
+
+      <div class="card" id="right-col">
+        <h3>Profile</h3>
+        <div id="miniProfile"></div>
+        <div style="margin-top:12px">
+          <a class="btn" id="goProfile" href="../profile/index.html">Open Profile Page</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="small">LMS demo — local only</div>
+      <div>
+        <button class="btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    // ensure logged in
+    const user = requireAuth('../login.html');
+    if (!user) throw new Error('not logged in');
+
+    // header
+    const headerControls = document.getElementById('header-controls');
+    headerControls.innerHTML = `<div style="text-align:right">
+      <div style="font-weight:700">Welcome, ${escHtml(user.name)}</div>
+      <div class="small">Logged in as ${escHtml(user.email)} (${escHtml(user.role)})</div>
+      <div style="margin-top:6px"><a class="btn" href="../profile/index.html">Profile</a></div>
+    </div>`;
+
+    // logout
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      clearSession();
+      window.location.href = '../login.html';
+    });
+
+    // render list
+    function renderCourses(){
+      const list = loadCourses();
+      const el = document.getElementById('courseList');
+      el.innerHTML = '';
+      list.forEach(c => {
+        const a = document.createElement('a');
+        a.className = 'course-item';
+        a.href = `details.html?id=${encodeURIComponent(c.id)}`;
+        a.innerHTML = `<h4>${escHtml(c.title)}</h4><p>${escHtml(c.description)}</p><div class="small" style="margin-top:8px">Created by ${escHtml(c.createdBy)}</div>`;
+        el.appendChild(a);
+      });
+    }
+
+    // mini profile
+    function renderMiniProfile(){
+      const el = document.getElementById('miniProfile');
+      el.innerHTML = `
+        <div><strong>${escHtml(user.name)}</strong></div>
+        <div class="small">${escHtml(user.role)}</div>
+        <div style="margin-top:8px"><a class="btn" href="../courses/index.html">Courses</a></div>
+      `;
+    }
+
+    renderCourses();
+    renderMiniProfile();
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Profile — LMS</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+  <div class="container" style="max-width:900px">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <div class="title">Profile</div>
+          <div class="subtitle">View & update your profile</div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" href="../courses/index.html">Courses</a>
+        <button class="btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="profileForm">
+        <div class="form-row">
+          <label for="name">Name</label>
+          <input id="name" type="text"/>
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email (read-only)</label>
+          <input id="email" type="email" readonly/>
+        </div>
+
+        <div class="form-row">
+          <label for="role">Role</label>
+          <input id="role" type="text" readonly/>
+        </div>
+
+        <div class="form-row">
+          <label for="bio">Bio</label>
+          <textarea id="bio"></textarea>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn primary" type="submit">Save Profile</button>
+          <span id="saveMsg" class="small" style="color:var(--accent-2)"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-footer">
+      <div class="small">Profile updates are saved locally</div>
+      <div class="small">Local demo</div>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    const user = requireAuth('../login.html');
+    if (!user) throw new Error('not logged in');
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      clearSession(); window.location.href='../login.html';
+    });
+
+    // populate
+    document.getElementById('name').value = user.name || '';
+    document.getElementById('email').value = user.email || '';
+    document.getElementById('role').value = user.role || '';
+    document.getElementById('bio').value = user.bio || '';
+
+    document.getElementById('profileForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = (document.getElementById('name').value || '').trim();
+      const bio = (document.getElementById('bio').value || '').trim();
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.email.toLowerCase() === user.email.toLowerCase());
+      if (idx === -1) { alert('User missing'); return; }
+      users[idx].name = name;
+      users[idx].bio = bio;
+      saveUsers(users);
+      // update session copy
+      createSession(users[idx]);
+      document.getElementById('saveMsg').textContent = 'Saved ✓';
+      setTimeout(()=> document.getElementById('saveMsg').textContent = '', 1500);
+    });
+  </script>
+</body>
+</html>
